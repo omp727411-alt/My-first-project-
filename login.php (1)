@@ -1,0 +1,71 @@
+<?php
+// login.php
+session_start();
+require_once 'config.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if (empty($email) || empty($password)) {
+        $error = 'Email and password are required';
+    } else {
+        $query = "SELECT id, password FROM admins WHERE email = $1";
+        $result = pg_query_params($conn, $query, [$email]);
+        
+        if ($result && pg_num_rows($result) > 0) {
+            $admin = pg_fetch_assoc($result);
+            if (password_verify($password, $admin['password'])) {
+                $_SESSION['admin_id'] = $admin['id'];
+                $_SESSION['admin_email'] = $email;
+                log_auth_activity($conn, 'login', $admin['id'], $email);
+                header('Location: admin.php');
+                exit;
+            } else {
+                log_auth_activity($conn, 'login_failed', $admin['id'], $email);
+                $error = 'Invalid credentials';
+            }
+        } else {
+            log_auth_activity($conn, 'login_failed', null, $email);
+            $error = 'Invalid credentials';
+        }
+    }
+}
+
+pg_close($conn);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login - KV Architect Studio</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-form { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 300px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #8c5d14; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #6b4510; }
+        .error { color: red; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="login-form">
+        <h2>Admin Login</h2>
+        <?php if (isset($_GET['registered']) && $_GET['registered'] == '1'): ?>
+            <p style="color: green; text-align: center;">Registration successful! Please login.</p>
+        <?php endif; ?>
+        <?php if (isset($error)): ?>
+            <p class="error"><?php echo htmlspecialchars($error); ?></p>
+        <?php endif; ?>
+        <form method="POST">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <div style="text-align: center; margin-top: 20px;">
+            <p style="margin-bottom: 10px; color: #666;">New user?</p>
+            <a href="register.php" style="display: inline-block; padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 4px;">Create Account</a>
+        </div>
+    </div>
+</body>
+</html>

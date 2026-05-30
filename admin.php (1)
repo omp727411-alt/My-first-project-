@@ -1,0 +1,75 @@
+<?php
+// admin.php
+session_start();
+require_once 'config.php';
+
+if (!isset($_SESSION['admin_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$query = "SELECT id, project_type, date, phone, created_at FROM bookings ORDER BY created_at DESC";
+$result = pg_query($conn, $query);
+$bookings = pg_fetch_all($result);
+
+pg_close($conn);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - KV Architect Studio</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #8c5d14; color: white; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; }
+        .delete-btn:hover { background: #c82333; }
+        .logout { background: #6c757d; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; text-decoration: none; }
+        .logout:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Admin Panel - Bookings</h1>
+        <a href="logout.php" class="logout">Logout</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Project Type</th>
+                <th>Date</th>
+                <th>Phone</th>
+                <th>Created At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if ($bookings): ?>
+                <?php foreach ($bookings as $booking): ?>
+                    <tr>
+                        <td><?php echo htmlspecialchars($booking['id']); ?></td>
+                        <td><?php echo htmlspecialchars($booking['project_type']); ?></td>
+                        <td><?php echo htmlspecialchars($booking['date']); ?></td>
+                        <td><?php echo htmlspecialchars($booking['phone']); ?></td>
+                        <td><?php echo htmlspecialchars($booking['created_at']); ?></td>
+                        <td>
+                            <form method="POST" action="delete.php" style="display: inline;">
+                                <input type="hidden" name="id" value="<?php echo $booking['id']; ?>">
+                                <button type="submit" class="delete-btn" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="6">No bookings found.</td>
+                </tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</body>
+</html>

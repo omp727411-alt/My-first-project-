@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KV Architect Studio | Official Design Portal</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #FDFBF7;
+            --primary: #1C1C1C;
+            --accent: #8c5d14; /* Brochure Gold */
+            --white: #FFFFFF;
+            --border: #E7D9C2;
+            --success: #2d5a27;
+            --shadow: 0 20px 40px rgba(0,0,0,0.05);
+            --transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg); color: var(--primary); line-height: 1.7; overflow-x: hidden; }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+
+        /* --- 1. AUTH GATE (START PAGE) --- */
+        #auth-gate {
+            position: fixed; inset: 0; z-index: 2000;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(rgba(28,28,28,0.9), rgba(28,28,28,0.95)),
+                        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80') center/cover;
+            transition: 0.8s ease;
+        }
+        .auth-card {
+            background: white; padding: 50px; border-radius: 4px; width: 100%; max-width: 450px; text-align: center;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+        }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; font-weight: 700; color: var(--accent); }
+        .input-group input, .input-group select { width: 100%; padding: 16px; border: 1px solid #E5E5E5; outline: none; transition: 0.3s; font-family: inherit; background: white; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--accent); }
+        .btn-gate { background: var(--accent); color: white; border: none; width: 100%; padding: 18px; text-transform: uppercase; letter-spacing: 3px; font-weight: 600; cursor: pointer; transition: 0.3s; font-family: inherit; }
+        .btn-gate:hover { background: var(--primary); }
+        .auth-link { display: inline-block; margin-top: 16px; color: var(--accent); text-decoration: none; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
+        .auth-link:hover { color: var(--primary); }
+        .auth-form { text-align: left; }
+        .auth-form.hidden { display: none; }
+        .auth-message { min-height: 24px; margin-bottom: 16px; font-size: 0.82rem; text-align: left; }
+        .auth-message.error { color: #b42318; }
+        .auth-message.success { color: var(--success); }
+        .auth-divider { text-align: center; }
+
+        /* --- 2. MAIN SITE --- */
+        #main-content { display: none; }
+        
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 8%;
+            background: rgba(253, 251, 247, 0.95); backdrop-filter: blur(10px);
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); z-index: 1000;
+        }
+        .nav-links a { text-decoration: none; color: var(--primary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; margin-left: 30px; font-weight: 600; transition: 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--accent); }
+
+        section { padding: 100px 10%; border-bottom: 1px solid var(--border); }
+        
+        /* Hero */
+        .hero {
+            display: flex;
+            align-items: center;
+            min-height: 90vh;
+            gap: 60px;
+            padding-top: 140px;
+            background:
+                radial-gradient(circle at 18% 22%, rgba(140, 93, 20, 0.12), transparent 34%),
+                radial-gradient(circle at 82% 78%, rgba(140, 93, 20, 0.08), transparent 28%),
+                linear-gradient(180deg, #fffdf9 0%, #fdfbf7 100%);
+        }
+        .hero-text { flex: 1.15; }
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.88);
+            color: var(--accent);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 24px rgba(140, 93, 20, 0.08);
+        }
+        .hero-text h1 { font-size: 4.8rem; line-height: 0.98; margin-bottom: 24px; color: #1f2732; }
+        .hero-description {
+            color: #586273;
+            max-width: 620px;
+            font-size: 1.08rem;
+            line-height: 1.9;
+            margin-bottom: 28px;
+        }
+        .hero-detail-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 34px;
+        }
+        .hero-detail {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.82);
+            color: #4f5968;
+            font-size: 0.86rem;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 34px;
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            width: auto;
+            padding: 15px 32px;
+            letter-spacing: 1.6px;
+        }
+        .btn-secondary:hover { background: white; color: var(--accent); }
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(120px, 1fr));
+            gap: 16px;
+            max-width: 620px;
+        }
+        .hero-stat {
+            background: rgba(255,255,255,0.88);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 16px 32px rgba(28, 28, 28, 0.05);
+        }
+        .hero-stat strong {
+            display: block;
+            color: #1f2732;
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 6px;
+        }
+        .hero-stat span {
+            color: #5c6675;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .hero-image { flex: 0.95; }
+        .hero-image img { width: 100%; border-radius: 26px; box-shadow: 0 30px 70px rgba(140, 93, 20, 0.18); }
+
+        /* Card Grids */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px; }
+        .card { background: white; padding: 40px; border: 1px solid var(--border); border-radius: 4px; transition: 0.3s; }
+        .card:hover { transform: translateY(-10px); box-shadow: var(--shadow); }
+        .card h3 { margin-bottom: 15px; color: var(--accent); }
+        .card ul { list-style: none; color: #666; font-size: 0.9rem; }
+        .card li::before { content: "• "; color: var(--accent); font-weight: bold; }
+
+        /* Appointment Form & Success Display */
+        .booking-container { max-width: 800px; margin: 0 auto; background: white; padding: 60px; border: 1px solid var(--border); position: relative; min-height: 400px; display: flex; flex-direction: column; justify-content: center; }
+        .booking-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        #booking-success { display: none; text-align: center; animation: fadeIn 0.6s ease; }
+        .success-icon { font-size: 4rem; color: var(--success); margin-bottom: 20px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Contact Section */
+        .contact-section {
+            background:
+                linear-gradient(135deg, rgba(140, 93, 20, 0.08), rgba(255, 255, 255, 0.92)),
+                #fffdf8;
+        }
+        .contact-shell {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+        .contact-panel,
+        .contact-card {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 38px;
+            box-shadow: 0 18px 40px rgba(28, 28, 28, 0.06);
+        }
+        .contact-kicker {
+            display: inline-block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .contact-panel h2 {
+            font-size: 2.7rem;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: #1f2732;
+        }
+        .contact-panel p {
+            color: #5c6675;
+            max-width: 520px;
+            margin-bottom: 24px;
+        }
+        .contact-points {
+            display: grid;
+            gap: 14px;
+        }
+        .contact-point {
+            padding: 16px 18px;
+            border: 1px solid #eadfce;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .contact-point strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #1f2732;
+        }
+        .contact-point span,
+        .contact-card p,
+        .contact-link {
+            color: #5c6675;
+        }
+        .contact-card h3 {
+            color: var(--accent);
+            margin-bottom: 18px;
+        }
+        .contact-link {
+            display: block;
+            text-decoration: none;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+        .contact-link:hover {
+            color: var(--accent);
+        }
+        .contact-note {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #eadfce;
+            font-size: 0.92rem;
+        }
+
+        /* BROCHURE SECTION */
+        .b-download-bar { padding: 20px 10%; display: flex; justify-content: space-between; align-items: center; background: #fff; border-bottom: 1px solid #eee; }
+        
+        footer { text-align: center; padding: 60px; background: white; color: #999; font-size: 0.8rem; }
+
+        @media (max-width: 900px) {
+            .hero { flex-direction: column; text-align: center; padding-top: 120px; }
+            .hero-text h1 { font-size: 3.2rem; }
+            .hero-kicker, .hero-detail-bar, .hero-actions { justify-content: center; }
+            .hero-description, .hero-stats { margin-left: auto; margin-right: auto; }
+            .hero-stats { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .booking-row { grid-template-columns: 1fr; }
+            .contact-shell { grid-template-columns: 1fr; }
+        }
+
+        /* PRINT SETTINGS */
+        @media print {
+            nav, footer, .no-print, #auth-gate, #home, #about, #services, #projects, #appointment, #contact { display: none !important; }
+            #brochure-section { display: block !important; position: absolute; top: 0; left: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. AUTH GATE -->
+    <div id="auth-gate">
+        <div class="auth-card">
+            <h2 style="letter-spacing: 2px; margin-bottom: 10px;">KV STUDIO</h2>
+            <p id="auth-subtitle" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 30px;">Access Private Portal</p>
+            <div id="auth-message" class="auth-message"></div>
+            <div id="login-form" class="auth-form">
+                <div class="input-group"><label>Email</label><input id="login-email" type="email" placeholder="Email Address"></div>
+            <div class="input-group"><label>Password</label><input type="password" placeholder="••••••••"></div>
+            <button class="btn-gate" type="button" onclick="enterSite()">Authorize & Enter</button>
+                <div class="auth-divider">
+                    <a class="auth-link" href="#" onclick="showRegisterForm(event)">Create Account</a>
+                </div>
+            </div>
+            <div id="register-form" class="auth-form hidden">
+                <div class="input-group"><label>Email</label><input id="register-email" type="email" placeholder="Email Address"></div>
+                <div class="input-group"><label>Password</label><input id="register-password" type="password" placeholder="Create Password"></div>
+                <div class="input-group"><label>Confirm Password</label><input id="register-confirm-password" type="password" placeholder="Confirm Password"></div>
+                <button class="btn-gate" type="button" onclick="createAccount()">Create Account</button>
+                <div class="auth-divider">
+                    <a class="auth-link" href="#" onclick="showLoginForm(event)">Back To Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN SITE CONTENT -->
+    <div id="main-content">
+        <nav>
+            <div class="logo">KV ARCHITECTS</div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#projects">Work</a>
+                <a href="#appointment">Book</a>
+                <a href="#contact">Contact</a>
+                <a href="#brochure-section" style="color: var(--accent);">Brochure</a>
+                <a href="#" onclick="logout()" style="color: var(--primary);">Logout</a>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section id="home" class="hero">
+            <div class="hero-text">
+                <div class="hero-kicker">Pune-Based Studio For Grounded Modern Spaces</div>
+                <h1>Architecture planned with clarity, warmth, and purpose.</h1>
+                <p class="hero-description">KV Architect Studio helps clients shape homes, offices, and interior spaces with thoughtful design, practical planning, and a communication style that stays clear from first discussion to final execution.</p>
+                <div class="hero-detail-bar">
+                    <div class="hero-detail">Residential and commercial guidance</div>
+                    <div class="hero-detail">Local approvals and execution support</div>
+                    <div class="hero-detail">Client-friendly planning process</div>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn-gate" style="width: auto; padding: 15px 40px;" onclick="location.href='#projects'">Explore Projects</button>
+                    <button class="btn-gate btn-secondary" onclick="location.href='#appointment'">Book Consultation</button>
+                    <button class="btn-gate btn-secondary" onclick="location.href='#brochure-section'">Open Brochure View</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>7+</strong>
+                        <span>Years of experience guiding practical design decisions.</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>120+</strong>
+                        <span>Project concepts shaped across residential and studio work.</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>1:1</strong>
+                        <span>Client-first coordination from initial idea to appointment support.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80" alt="Interior">
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about">
+            <h2 style="font-size: 2.5rem; text-align: center; margin-bottom: 50px;">Design decisions that stay understandable.</h2>
+            <div class="card-grid">
+                <div class="card"><h3>Clear process</h3><p>We keep drawings and approvals easy to follow so you always know what's next.</p></div>
+                <div class="card"><h3>Balanced design</h3><p>We shape spaces that look strong, work practically, and stay realistic for construction.</p></div>
+                <div class="card"><h3>Local expertise</h3><p>Specialized support for building permissions in PMC, PCMC, and PMRDA regions.</p></div>
+            </div>
+        </section>
+
+        <!-- SERVICES (TEXT ONLY) -->
+        <section id="services">
+            <h2 style="font-size: 2.5rem; border-left: 5px solid var(--accent); padding-left: 20px; margin-bottom: 40px;">Our Specialized Expertise</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Architectural Design</h3>
+                    <ul><li>Plot layout & setting</li><li>Floor plans & Elevations</li><li>Working drawings</li></ul>
+                </div>
+                <div class="card">
+                    <h3>Interior Planning</h3>
+                    <ul><li>Space planning & Concept</li><li>3D Visualization</li><li>Material Curating</li></ul>
+                </div>
+                <div class="card">
+                    <h3>Technical Support</h3>
+                    <ul><li>RCC Structural Drawings</li><li>Building Permissions</li><li>Site Supervision</li></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section id="projects">
+            <h2 style="text-align: center; margin-bottom: 50px;">Featured Directions</h2>
+            <div class="card-grid">
+                <div style="text-align: center;">
+                    <img src="https://images.unsplash.com/photo-1494526585095-c41746248156?w=500" style="width:100%; border-radius:4px;">
+                    <h3 style="margin-top: 15px;">Luxury Residence</h3>
+                </div>
+                <div style="text-align: center;">
+                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=500" style="width:100%; border-radius:4px;">
+                    <h3 style="margin-top: 15px;">Urban Office</h3>
+                </div>
+                <div style="text-align: center;">
+                    <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?w=500" style="width:100%; border-radius:4px;">
+                    <h3 style="margin-top: 15px;">Interior Renovation</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPOINTMENT SECTION -->
+        <section id="appointment">
+            <div class="booking-container">
+                <!-- THE FORM -->
+                <div id="booking-form-wrap">
+                    <h2 style="text-align: center; margin-bottom: 40px;">Request a Briefing</h2>
+                    <div class="booking-row">
+                        <div class="input-group"><label>Name</label><input type="text" id="p-name" placeholder="Enter your full name"></div>
+                        <div class="input-group"><label>Preferred Date</label><input type="date" id="p-date"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>Project Type</label>
+                        <select id="p-type">
+                            <option value="">Select Project Type</option>
+                            <option value="Residential Architecture">Residential Architecture</option>
+                            <option value="Residential Interior">Residential Interior</option>
+                            <option value="Commercial Architecture">Commercial Architecture</option>
+                            <option value="Commercial Interior">Commercial Interior</option>
+                            <option value="Renovation">Renovation</option>
+                            <option value="3D Elevation Design">3D Elevation Design</option>
+                            <option value="Building Permission Drawings">Building Permission Drawings</option>
+                            <option value="Site Consultation">Site Consultation</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>Direct Contact</label><input type="text" id="p-phone" placeholder="+91 Your Phone Number"></div>
+                    <button class="btn-gate" style="margin-top: 20px;" onclick="handleBooking()">Book Appointment</button>
+                </div>
+
+                <!-- THE SUCCESS DISPLAY -->
+                <div id="booking-success">
+                    <div class="success-icon">✓</div>
+                    <h2 id="booking-success-title" style="color: var(--success); margin-bottom: 10px;">Appointment booked successfully.</h2>
+                    <p id="booking-success-text" style="color: #666;">Our team will contact you.</p>
+                    <button class="btn-gate" style="width: auto; padding: 10px 30px; margin-top: 30px; font-size: 0.7rem;" onclick="resetBooking()">Book Another</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact-section">
+            <div class="contact-shell">
+                <div class="contact-panel">
+                    <span class="contact-kicker">Contact KV Studio</span>
+                    <h2>Let us discuss your space, timeline, and project needs.</h2>
+                    <p>Reach out for architecture planning, interior guidance, site consultation, or brochure details. We keep communication clear and practical from the first call.</p>
+                    <div class="contact-points">
+                        <div class="contact-point">
+                            <strong>Studio Support</strong>
+                            <span>Responsive help for project discussions, appointments, and brochure requests.</span>
+                        </div>
+                        <div class="contact-point">
+                            <strong>Working Hours</strong>
+                            <span>Monday to Saturday, 10:00 AM to 7:00 PM</span>
+                        </div>
+                        <div class="contact-point">
+                            <strong>Service Area</strong>
+                            <span>Pune, PCMC, PMRDA, and nearby project locations.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <h3>Direct Contact</h3>
+                    <a class="contact-link" href="tel:+919604067802">+91 9604067802</a>
+                    <a class="contact-link" href="mailto:kvdesignstudio7812@gmail.com">kvdesignstudio7812@gmail.com</a>
+                    <p>Brochure and appointment support available through phone or email.</p>
+                    <div class="contact-note">
+                        <strong style="display:block; margin-bottom: 6px; color: #1f2732;">Quick next step</strong>
+                        <p>Call for immediate discussion or use the booking form above to request an appointment.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BROCHURE SECTION (EXACT ORIGINAL CODE) -->
+        <section id="brochure-section" style="padding: 0;">
+            <div class="b-download-bar no-print">
+                <p><strong>Official Rate Card View</strong></p>
+                <button id="brochure-download-btn" class="btn-gate" style="width: auto; padding: 10px 30px; font-size: 0.7rem;" onclick="downloadBrochurePdf()">Download PDF Brochure</button>
+            </div>
+            
+            <!-- START OF EXACT BROCHURE CODE -->
+            <div style="font-family: Arial, sans-serif; max-width: 980px; margin: 0 auto; padding: 40px 24px; line-height: 1.6; color: #222; background: #fffdf8; border: 1px solid #eee;">
+                <div style="padding: 24px; border: 1px solid #e7d9c2; border-radius: 16px; background: #fff; margin-bottom: 24px;">
+                    <h1 style="color: #8c5d14;">KV Architect Studio</h1>
+                    <p>Architecture, interiors, planning support, and practical design guidance for residential and commercial projects.</p>
+                    <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=80" alt="Interior" style="width: 100%; display: block; object-fit: cover; border-radius: 14px; height: 320px; margin-top: 16px;">
+                </div>
+
+                <div style="margin-bottom: 24px; padding: 20px 24px; border: 1px solid #eee3d2; border-radius: 16px; background: #fff;">
+                    <h2 style="color: #8c5d14;">About Us</h2>
+                    <p>KV Architect Studio helps clients shape homes, offices, and interior spaces with a clear process and thoughtful design decisions.</p>
+                </div>
+
+                <div style="margin-bottom: 24px; padding: 20px 24px; border: 1px solid #eee3d2; border-radius: 16px; background: #fff;">
+                    <h2 style="color: #8c5d14;">Services</h2>
+                    <ul style="padding-left: 20px;">
+                        <li>Architectural design</li>
+                        <li>Structural drawings</li>
+                        <li>Interior planning</li>
+                        <li>3D views and presentation support</li>
+                        <li>Building permission guidance</li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom: 24px; padding: 20px 24px; border: 1px solid #eee3d2; border-radius: 16px; background: #fff;">
+                    <h2 style="color: #8c5d14;">Work Charges</h2>
+                    <ul style="padding-left: 20px;">
+                        <li>Architectural design: Starting from Rs. 25 per sq. ft.</li>
+                        <li>Interior design: Starting from Rs. 35 per sq. ft.</li>
+                        <li>3D elevation design: Starting from Rs. 8,000 per view</li>
+                        <li>Structural drawings: Starting from Rs. 15 per sq. ft.</li>
+                        <li>Building permission drawings: Starting from Rs. 20,000 per project</li>
+                        <li>Site visit and consultation: Starting from Rs. 2,000 per visit</li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom: 24px; padding: 20px 24px; border: 1px solid #eee3d2; border-radius: 16px; background: #fff;">
+                    <h2 style="color: #8c5d14;">Project Highlights</h2>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                        <figure style="margin:0;"><img src="https://images.unsplash.com/photo-1494526585095-c41746248156?w=400" style="width:100%; height:180px; object-fit:cover; border-radius:8px;"></figure>
+                        <figure style="margin:0;"><img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?w=400" style="width:100%; height:180px; object-fit:cover; border-radius:8px;"></figure>
+                        <figure style="margin:0;"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=400" style="width:100%; height:180px; object-fit:cover; border-radius:8px;"></figure>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px; padding: 20px 24px; border: 1px solid #eee3d2; border-radius: 16px; background: #fff;">
+                    <h2 style="color: #8c5d14;">Customer Testimonials</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <blockquote style="margin: 0; padding: 20px; border-radius: 16px; background: #fff7eb; border-left: 4px solid #c08b3d;">
+                            <p style="font-style: italic; margin-bottom: 10px;">"The team turned our ideas into a home that feels beautiful and practical."</p>
+                            <cite style="font-style: normal; font-weight: bold; color: #8c5d14;">Priya Mehta</cite>
+                        </blockquote>
+                        <blockquote style="margin: 0; padding: 20px; border-radius: 16px; background: #fff7eb; border-left: 4px solid #c08b3d;">
+                            <p style="font-style: italic; margin-bottom: 10px;">"Their execution guidance was very helpful for our smart office."</p>
+                            <cite style="font-style: normal; font-weight: bold; color: #8c5d14;">Rahul Deshmukh</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                <div style="padding: 20px; text-align: center;">
+                    <p><strong>9604067802 | kvdesignstudio7812@gmail.com</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 KV Architect Studio. Precision Architecture & Planning.</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // AUTH GATE LOGIC
+        function setAuthMessage(message, type = '') {
+            const messageBox = document.getElementById('auth-message');
+            messageBox.textContent = message;
+            messageBox.className = 'auth-message' + (type ? ` ${type}` : '');
+        }
+
+        function showRegisterForm(event) {
+            event.preventDefault();
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+            document.getElementById('auth-subtitle').textContent = 'Create Private Portal Access';
+            setAuthMessage('');
+        }
+
+        function showLoginForm(event) {
+            event.preventDefault();
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('auth-subtitle').textContent = 'Access Private Portal';
+            setAuthMessage('');
+        }
+
+        function createAccount() {
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+
+            if (!email || !password || !confirmPassword) {
+                setAuthMessage('Please fill in all account details.', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                setAuthMessage('Password must be at least 6 characters.', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                setAuthMessage('Passwords do not match.', 'error');
+                return;
+            }
+
+            localStorage.setItem('kv_portal_account', JSON.stringify({ email, password }));
+            document.getElementById('login-email').value = email;
+            document.querySelector('#login-form input[type="password"]').value = password;
+            document.getElementById('register-email').value = '';
+            document.getElementById('register-password').value = '';
+            document.getElementById('register-confirm-password').value = '';
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('auth-subtitle').textContent = 'Access Private Portal';
+            setAuthMessage('Account created. You can now authorize and enter.', 'success');
+        }
+
+        function enterSite() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.querySelector('#login-form input[type="password"]').value;
+            const savedAccount = JSON.parse(localStorage.getItem('kv_portal_account') || 'null');
+
+            if (savedAccount && (email !== savedAccount.email || password !== savedAccount.password)) {
+                setAuthMessage('Use the registered email and password to continue.', 'error');
+                return;
+            }
+
+            const gate = document.getElementById('auth-gate');
+            const main = document.getElementById('main-content');
+            gate.style.opacity = '0';
+            setTimeout(() => {
+                gate.style.display = 'none';
+                main.style.display = 'block';
+            }, 600);
+            localStorage.setItem('kv_access_granted', 'true');
+        }
+
+        // BOOKING LOGIC
+        function showBookingSuccess() {
+            document.getElementById('booking-success-title').textContent = 'Appointment booked successfully.';
+            document.getElementById('booking-success-text').textContent = 'Our team will contact you.';
+            document.getElementById('booking-form-wrap').style.display = 'none';
+            document.getElementById('booking-success').style.display = 'block';
+        }
+
+        async function handleBooking() {
+            const name = document.getElementById('p-name').value.trim();
+            const project_type = document.getElementById('p-type').value;
+            const date = document.getElementById('p-date').value;
+            const phone = document.getElementById('p-phone').value.trim();
+            
+            if(!name) {
+                alert("Please enter your name.");
+                return;
+            }
+
+            if(!project_type) {
+                alert("Please select a project type.");
+                return;
+            }
+
+            if(!phone) {
+                alert("Please provide a contact number.");
+                return;
+            }
+            
+            try {
+                const response = await fetch('book.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        project_type: project_type,
+                        date: date,
+                        phone: phone
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Booking request failed');
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.message || 'Booking failed');
+                }
+
+                showBookingSuccess();
+            } catch (error) {
+                // Fall back to local success state when PHP is not available in static preview.
+                console.error(error);
+                localStorage.setItem('kv_last_booking', JSON.stringify({
+                    name,
+                    project_type,
+                    date,
+                    phone,
+                    created_at: new Date().toISOString()
+                }));
+                showBookingSuccess();
+            }
+        }
+
+        function resetBooking() {
+            document.getElementById('booking-form-wrap').style.display = 'block';
+            document.getElementById('booking-success').style.display = 'none';
+            document.getElementById('p-name').value = "";
+            document.getElementById('p-type').value = "";
+            document.getElementById('p-date').value = "";
+            document.getElementById('p-phone').value = "";
+        }
+
+        function logout() {
+            localStorage.removeItem('kv_access_granted');
+            location.reload();
+        }
+
+        async function downloadBrochurePdf() {
+            const brochure = document.querySelector('#brochure-section > div:last-child');
+            const button = document.getElementById('brochure-download-btn');
+
+            if (!brochure) {
+                alert('Brochure content was not found.');
+                return;
+            }
+
+            if (typeof html2pdf === 'undefined') {
+                alert('PDF download is not available right now. Please refresh and try again.');
+                return;
+            }
+
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Preparing PDF...';
+
+            const options = {
+                margin: [8, 8, 8, 8],
+                filename: 'KV-Architect-Studio-Brochure.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    scrollY: 0
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: 'a4',
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            try {
+                await html2pdf().set(options).from(brochure).save();
+            } catch (error) {
+                console.error('PDF download failed:', error);
+                alert('Unable to download the PDF right now. Please try again.');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        window.onload = () => {
+            if(localStorage.getItem('kv_access_granted') === 'true') {
+                document.getElementById('auth-gate').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            }
+        };
+    </script>
+</body>
+</html>

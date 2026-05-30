@@ -1,0 +1,92 @@
+<?php
+// register.php
+session_start();
+require_once 'config.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $confirm_password = $_POST['confirm_password'] ?? '';
+
+    $errors = [];
+
+    if (empty($email)) {
+        $errors[] = 'Email is required';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Invalid email format';
+    }
+
+    if (empty($password)) {
+        $errors[] = 'Password is required';
+    } elseif (strlen($password) < 6) {
+        $errors[] = 'Password must be at least 6 characters';
+    }
+
+    if ($password !== $confirm_password) {
+        $errors[] = 'Passwords do not match';
+    }
+
+    if (empty($errors)) {
+        // Check if email already exists
+        $query = "SELECT id FROM admins WHERE email = $1";
+        $result = pg_query_params($conn, $query, [$email]);
+        
+        if (pg_num_rows($result) > 0) {
+            $errors[] = 'Email already registered';
+        } else {
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            $insert_query = "INSERT INTO admins (email, password) VALUES ($1, $2) RETURNING id";
+            $insert_result = pg_query_params($conn, $insert_query, [$email, $hashed_password]);
+            
+            if ($insert_result) {
+                $new_admin = pg_fetch_assoc($insert_result);
+                log_auth_activity($conn, 'account_created', $new_admin['id'], $email);
+                header('Location: login.php?registered=1');
+                exit;
+            } else {
+                $errors[] = 'Registration failed';
+            }
+        }
+    }
+}
+
+pg_close($conn);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Registration - KV Architect Studio</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .register-form { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 300px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #8c5d14; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #6b4510; }
+        .error { color: red; font-size: 0.9em; }
+        .link { text-align: center; margin-top: 10px; }
+        .link a { color: #8c5d14; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="register-form">
+        <h2>Admin Registration</h2>
+        <?php if (!empty($errors)): ?>
+            <div class="error">
+                <?php foreach ($errors as $error): ?>
+                    <p><?php echo htmlspecialchars($error); ?></p>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <form method="POST">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+            <button type="submit">Register</button>
+        </form>
+        <div class="link">
+            <a href="login.php">Already have an account? Login here</a>
+        </div>
+    </div>
+</body>
+</html>

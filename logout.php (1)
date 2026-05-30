@@ -1,0 +1,14 @@
+<?php
+// logout.php
+session_start();
+require_once 'config.php';
+
+if (isset($_SESSION['admin_id'])) {
+    log_auth_activity($conn, 'logout', $_SESSION['admin_id'], $_SESSION['admin_email'] ?? null);
+}
+
+session_destroy();
+pg_close($conn);
+header('Location: login.php');
+exit;
+?>

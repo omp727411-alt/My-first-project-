@@ -1,0 +1,38 @@
+<?php
+// book.php
+header('Content-Type: application/json');
+require_once 'config.php';
+
+$data = json_decode(file_get_contents('php://input'), true);
+
+if (!$data) {
+    echo json_encode(['success' => false, 'message' => 'Invalid input']);
+    exit;
+}
+
+$project_type = trim($data['project_type'] ?? '');
+$date = trim($data['date'] ?? '');
+$phone = trim($data['phone'] ?? '');
+
+if (empty($phone)) {
+    echo json_encode(['success' => false, 'message' => 'Phone is required']);
+    exit;
+}
+
+// Validate date format (optional, but good)
+if (!empty($date) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+    echo json_encode(['success' => false, 'message' => 'Invalid date format']);
+    exit;
+}
+
+$query = "INSERT INTO bookings (project_type, date, phone) VALUES ($1, $2, $3)";
+$result = pg_query_params($conn, $query, [$project_type, $date, $phone]);
+
+if ($result) {
+    echo json_encode(['success' => true, 'message' => 'Booking created successfully']);
+} else {
+    echo json_encode(['success' => false, 'message' => 'Failed to create booking']);
+}
+
+pg_close($conn);
+?>

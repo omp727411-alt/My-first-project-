@@ -1,0 +1,68 @@
+<?php
+// config.php
+$host = 'localhost';
+$dbname = 'kv_studio';
+$user = 'postgres';
+$password = '161616';
+
+$conn = pg_connect("host=$host dbname=$dbname user=$user password=$password");
+
+if (!$conn) {
+    die("Connection failed: " . pg_last_error());
+}
+
+function initialize_database($conn) {
+    $schema = [
+        <<<SQL
+        CREATE TABLE IF NOT EXISTS admins (
+            id BIGSERIAL PRIMARY KEY,
+            email VARCHAR(255) NOT NULL UNIQUE,
+            password VARCHAR(255) NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        SQL,
+        <<<SQL
+        CREATE TABLE IF NOT EXISTS auth_activity_logs (
+            id BIGSERIAL PRIMARY KEY,
+            admin_id BIGINT REFERENCES admins(id) ON DELETE SET NULL,
+            email VARCHAR(255),
+            event_type VARCHAR(50) NOT NULL,
+            session_id VARCHAR(255),
+            ip_address INET,
+            user_agent TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        SQL,
+        <<<SQL
+        CREATE TABLE IF NOT EXISTS bookings (
+            id BIGSERIAL PRIMARY KEY,
+            project_type VARCHAR(255),
+            date DATE,
+            phone VARCHAR(20) NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        SQL
+    ];
+
+    foreach ($schema as $statement) {
+        $result = pg_query($conn, $statement);
+        if (!$result) {
+            die("Database initialization failed: " . pg_last_error($conn));
+        }
+    }
+}
+
+function log_auth_activity($conn, $event_type, $admin_id = null, $email = null) {
+    $session_id = session_id() ?: null;
+    $ip_address = $_SERVER['REMOTE_ADDR'] ?? null;
+    $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? null;
+
+    pg_query_params(
+        $conn,
+        "INSERT INTO auth_activity_logs (admin_id, email, event_type, session_id, ip_address, user_agent) VALUES ($1, $2, $3, $4, $5, $6)",
+        [$admin_id, $email, $event_type, $session_id, $ip_address, $user_agent]
+    );
+}
+
+initialize_database($conn);
+?>
